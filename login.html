@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login - Productivity Tracker</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, Helvetica, sans-serif;
+background:linear-gradient(180deg,#0E1C36,#1b2f55);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:#F9FBF2;
+}
+
+.container{
+display:flex;
+gap:60px;
+align-items:center;
+}
+
+.left{
+max-width:420px;
+}
+
+.left h1{
+font-size:45px;
+margin-bottom:20px;
+}
+
+.left p{
+color:#D7F9FF;
+font-size:18px;
+}
+
+.form-box{
+background:#F9FBF2;
+color:#0E1C36;
+padding:40px;
+border-radius:8px;
+width:320px;
+}
+
+.form-box h2{
+margin-bottom:20px;
+}
+
+input{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+width:100%;
+padding:12px;
+background:#AFCBFF;
+border:none;
+font-size:16px;
+cursor:pointer;
+color:#0E1C36;
+}
+
+button:hover{
+background:#D7F9FF;
+}
+
+.signup{
+margin-top:15px;
+font-size:14px;
+}
+
+.signup a{
+color:#0E1C36;
+font-weight:bold;
+text-decoration:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="left">
+
+<h1>Welcome Back</h1>
+
+<p>
+Login to manage your tasks and track your weekly productivity progress.
+</p>
+
+</div>
+
+<div class="form-box">
+
+<h2>Login</h2>
+
+<form onsubmit="loginUser(event)">
+
+<input type="text" id="username" placeholder="Enter your username" required>
+
+<input type="email" placeholder="Enter your email" required>
+
+<input type="password" placeholder="Enter your password" required>
+
+<button type="submit">Login</button>
+
+</form>
+
+<div class="signup">
+
+Don't have an account? <a href="register.html">Sign Up</a>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function loginUser(event){
+
+event.preventDefault();
+
+let username = document.getElementById("username").value;
+
+/* save username */
+
+localStorage.setItem("username", username);
+
+/* go to dashboard */
+
+window.location.href="dashboard.html";
+
+}
+
+</script>
+
+</body>
+</html>

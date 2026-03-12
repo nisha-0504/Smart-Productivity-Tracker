@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Productivity Tracker</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, Helvetica, sans-serif;
+background:linear-gradient(180deg,#0E1C36,#1b2f55);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:#F9FBF2;
+}
+
+.container{
+text-align:center;
+max-width:700px;
+}
+
+h1{
+font-size:60px;
+line-height:1.2;
+margin-bottom:20px;
+animation:fadeUp 2s ease;
+}
+
+p{
+font-size:20px;
+color:#D7F9FF;
+margin-bottom:40px;
+}
+
+.button-box{
+display:flex;
+justify-content:center;
+gap:15px;
+}
+
+button{
+padding:14px 28px;
+font-size:16px;
+border-radius:6px;
+border:none;
+cursor:pointer;
+}
+
+.primary{
+background:#AFCBFF;
+color:#0E1C36;
+}
+
+.primary:hover{
+background:#D7F9FF;
+}
+
+.secondary{
+background:transparent;
+border:2px solid #AFCBFF;
+color:#F9FBF2;
+}
+
+.secondary:hover{
+background:#AFCBFF;
+color:#0E1C36;
+}
+
+/* Learn More Box */
+
+#learnMoreBox{
+display:none;
+margin-top:35px;
+padding:30px;
+border-radius:14px;
+
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(10px);
+
+border:1px solid rgba(255,255,255,0.2);
+
+text-align:left;
+animation:fadeUp 0.6s ease;
+
+box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+#learnMoreBox h2{
+margin-top:0;
+font-size:28px;
+color:#AFCBFF;
+}
+
+#learnMoreBox p{
+color:#E3F2FD;
+font-size:16px;
+line-height:1.6;
+margin-bottom:20px;
+}
+
+#learnMoreBox ul{
+padding-left:20px;
+}
+
+#learnMoreBox li{
+margin-bottom:10px;
+font-size:15px;
+color:#F9FBF2;
+}
+
+#learnMoreBox h2{
+margin-top:0;
+}
+
+/* Animation */
+
+@keyframes fadeUp{
+from{
+opacity:0;
+transform:translateY(40px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Smart Productivity Tracker</h1>
+
+<p>
+Manage your tasks, track your weekly progress, and stay productive every day.
+</p>
+
+<div class="button-box">
+
+<a href="login.html">
+<button class="primary">Get Started</button>
+</a>
+
+<button class="secondary" onclick="toggleInfo()">Learn More</button>
+
+</div>
+
+<!-- Learn More Section -->
+
+<div id="learnMoreBox">
+
+<h2>About This App</h2>
+
+<p>
+Smart Productivity Tracker helps you organize tasks, set deadlines, and monitor your productivity.
+You can create tasks, track progress, maintain daily streaks, and analyze weekly productivity through charts.
+</p>
+
+<ul>
+<li>✅ Task management</li>
+<li>🔥 Daily streak tracking</li>
+<li>📊 Weekly productivity chart</li>
+<li>⏰ Deadline alerts</li>
+<li>🌙 Dark mode support</li>
+</ul>
+
+</div>
+
+</div>
+
+<script>
+
+function toggleInfo(){
+
+const box=document.getElementById("learnMoreBox");
+
+if(box.style.display==="none" || box.style.display===""){
+box.style.display="block";
+}
+else{
+box.style.display="none";
+}
+
+}
+
+</script>
+
+</body>
+</html>

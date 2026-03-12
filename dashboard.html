@@ -1,0 +1,1158 @@
+<!-- 
+<!DOCTYPE html>
+<html>
+<head>
+<title>Productivity Tracker Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, Helvetica, sans-serif;
+background:#0E1C36;
+color:#F9FBF2;
+}
+
+header{
+padding:15px 30px;
+background:#0E1C36;
+border-bottom:1px solid #AFCBFF;
+}
+
+.container{
+padding:40px;
+}
+
+.card{
+background:#F9FBF2;
+color:#0E1C36;
+padding:20px;
+margin-bottom:30px;
+border-radius:6px;
+}
+
+.card input,
+.card select{
+padding:8px;
+margin:5px;
+}
+
+.task{
+display:grid;
+grid-template-columns:2fr 1fr 1fr 1fr 150px;
+gap:10px;
+padding:10px;
+border-bottom:1px solid #ccc;
+align-items:center;
+}
+
+.task.completed span:first-child{
+text-decoration:line-through;
+color:gray;
+}
+
+.actions{
+display:flex;
+gap:8px;
+justify-content:flex-end;
+}
+
+.complete{
+background:#AFCBFF;
+border:none;
+padding:6px 10px;
+cursor:pointer;
+border-radius:4px;
+}
+
+.delete{
+background:#ff6b6b;
+border:none;
+padding:6px 10px;
+color:white;
+cursor:pointer;
+border-radius:4px;
+}
+
+.filter-btn{
+padding:6px 10px;
+margin:4px;
+cursor:pointer;
+}
+
+.bar{
+width:300px;
+height:20px;
+background:#ddd;
+border-radius:10px;
+margin-top:10px;
+}
+
+.fill{
+width:0%;
+height:100%;
+background:#AFCBFF;
+border-radius:10px;
+transition:0.3s;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>Smart Productivity Tracker</h2>
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<h3>Add Task</h3>
+
+<input id="taskName" placeholder="Task name">
+
+<select id="taskCategory">
+<option>Category</option>
+<option>Study</option>
+<option>Work</option>
+<option>Personal</option>
+</select>
+
+<select id="taskPriority">
+<option>Priority</option>
+<option>High</option>
+<option>Medium</option>
+<option>Low</option>
+</select>
+
+<input type="date" id="taskDeadline">
+
+<button onclick="addTask()">Add</button>
+
+</div>
+
+<div class="card">
+
+<h3>Task List</h3>
+
+<input id="searchTask" placeholder="Search task" onkeyup="displayTasks()">
+
+<br><br>
+
+<button class="filter-btn" onclick="filterTasks('all')">All</button>
+<button class="filter-btn" onclick="filterTasks('completed')">Completed</button>
+<button class="filter-btn" onclick="filterTasks('pending')">Pending</button>
+
+<select id="sortOption" onchange="sortTasks()">
+<option value="none">Sort Tasks</option>
+<option value="study">Category: Study</option>
+<option value="work">Category: Work</option>
+<option value="personal">Category: Personal</option>
+<option value="deadline">Deadline: Earliest First</option>
+</select>
+
+<div class="task" style="font-weight:bold;">
+<span>Task</span>
+<span>Category</span>
+<span>Deadline</span>
+<span>Priority</span>
+<span>Actions</span>
+</div>
+
+<div id="tasksList"></div>
+
+</div>
+
+<div class="card">
+
+<h3>Progress</h3>
+
+<p id="progressText">0 / 0</p>
+
+<div class="bar">
+<div class="fill"></div>
+</div>
+
+<p id="progressPercent">0%</p>
+
+</div>
+
+<div class="card">
+
+<h3>Weekly Productivity</h3>
+
+<canvas id="weeklyChart"></canvas>
+
+</div>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let weeklyData = JSON.parse(localStorage.getItem("weeklyData")) || [0,0,0,0,0,0,0];
+let currentFilter="all";
+
+function addTask(){
+
+const name=document.getElementById("taskName").value;
+const category=document.getElementById("taskCategory").value;
+const priority=document.getElementById("taskPriority").value;
+const deadline=document.getElementById("taskDeadline").value;
+
+if(!name || category==="Category" || priority==="Priority" || !deadline){
+alert("Fill all fields");
+return;
+}
+
+const task={name,category,priority,deadline,completed:false};
+
+tasks.push(task);
+
+localStorage.setItem("tasks",JSON.stringify(tasks));
+
+displayTasks();
+updateProgress();
+
+}
+
+function filterTasks(type){
+currentFilter=type;
+displayTasks();
+}
+
+function sortTasks(){
+
+const option=document.getElementById("sortOption").value;
+
+let sorted=[...tasks];
+
+if(option==="study") sorted=tasks.filter(t=>t.category==="Study");
+else if(option==="work") sorted=tasks.filter(t=>t.category==="Work");
+else if(option==="personal") sorted=tasks.filter(t=>t.category==="Personal");
+else if(option==="deadline") sorted=[...tasks].sort((a,b)=>new Date(a.deadline)-new Date(b.deadline));
+
+displaySortedTasks(sorted);
+
+}
+
+function displaySortedTasks(listTasks){
+
+const list=document.getElementById("tasksList");
+
+list.innerHTML="";
+
+listTasks.forEach((task,index)=>{
+
+const row=document.createElement("div");
+row.classList.add("task");
+
+if(task.completed) row.classList.add("completed");
+
+row.innerHTML=`
+<span>${task.name}</span>
+<span>${task.category}</span>
+<span>${task.deadline}</span>
+<span>${task.priority}</span>
+
+<div class="actions">
+<button class="complete">${task.completed ? "Undo":"Complete"}</button>
+<button class="delete">Delete</button>
+</div>
+`;
+
+list.appendChild(row);
+
+});
+
+}
+
+function displayTasks(){
+
+const list=document.getElementById("tasksList");
+const search=document.getElementById("searchTask").value.toLowerCase();
+
+list.innerHTML="";
+
+tasks.forEach((task,index)=>{
+
+if(currentFilter==="completed" && !task.completed) return;
+if(currentFilter==="pending" && task.completed) return;
+
+if(!task.name.toLowerCase().includes(search)) return;
+
+const row=document.createElement("div");
+
+row.classList.add("task");
+
+if(task.completed) row.classList.add("completed");
+
+row.innerHTML=`
+<span>${task.name}</span>
+<span>${task.category}</span>
+<span>${task.deadline}</span>
+<span>${task.priority}</span>
+
+<div class="actions">
+<button class="complete">${task.completed ? "Undo":"Complete"}</button>
+<button class="delete">Delete</button>
+</div>
+`;
+
+row.querySelector(".complete").onclick=()=>{
+
+tasks[index].completed=!tasks[index].completed;
+
+localStorage.setItem("tasks",JSON.stringify(tasks));
+
+updateWeeklyData(tasks[index].completed);
+
+updateProgress();
+
+displayTasks();
+
+};
+
+row.querySelector(".delete").onclick=()=>{
+
+tasks.splice(index,1);
+
+localStorage.setItem("tasks",JSON.stringify(tasks));
+
+updateProgress();
+
+displayTasks();
+
+};
+
+list.appendChild(row);
+
+});
+
+}
+
+function updateProgress(){
+
+let completed=0;
+
+tasks.forEach(task=>{
+if(task.completed) completed++;
+});
+
+const total=tasks.length;
+
+const percent= total===0 ? 0 : Math.round((completed/total)*100);
+
+document.getElementById("progressText").innerText=completed+" / "+total;
+document.querySelector(".fill").style.width=percent+"%";
+document.getElementById("progressPercent").innerText=percent+"%";
+
+}
+
+const ctx=document.getElementById("weeklyChart");
+
+const chart=new Chart(ctx,{
+type:'bar',
+data:{
+labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+datasets:[{
+data:weeklyData,
+backgroundColor:'#AFCBFF'
+}]
+},
+options:{
+plugins:{legend:{display:false}},
+scales:{y:{beginAtZero:true}}
+}
+});
+
+function updateWeeklyData(completed){
+
+const day=new Date().getDay();
+const index= day===0 ? 6 : day-1;
+
+if(completed) weeklyData[index]++;
+
+localStorage.setItem("weeklyData",JSON.stringify(weeklyData));
+
+chart.data.datasets[0].data=weeklyData;
+chart.update();
+
+}
+
+displayTasks();
+updateProgress();
+
+</script>
+
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Productivity Tracker</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+
+body{
+margin:0;
+font-family:Arial;
+background:#0E1C36;
+color:#F9FBF2;
+}
+
+/* HEADER */
+
+header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:15px 30px;
+border-bottom:1px solid #AFCBFF;
+}
+
+#streakBtn{
+background:#AFCBFF;
+border:none;
+padding:8px 14px;
+border-radius:6px;
+cursor:pointer;
+font-weight:bold;
+}
+
+/* STREAK PANEL */
+
+#streakPanel{
+position:fixed;
+top:70px;
+right:20px;
+background:white;
+color:black;
+padding:20px;
+border-radius:8px;
+display:none;
+box-shadow:0 0 10px rgba(0,0,0,0.3);
+}
+
+#calendar{
+display:grid;
+grid-template-columns:repeat(7,40px);
+gap:8px;
+margin-top:10px;
+text-align:center;
+font-size:12px;
+}
+
+.day{
+width:40px;
+height:40px;
+background:#eee;
+border-radius:6px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+font-size:11px;
+}
+
+.day span{
+font-size:10px;
+color:#555;
+}
+
+.day.active{
+background:#4caf50;
+color:white;
+font-weight:bold;
+}
+
+/* MAIN */
+
+.container{
+padding:40px;
+}
+
+.card{
+background:#F9FBF2;
+color:#0E1C36;
+padding:20px;
+margin-bottom:30px;
+border-radius:6px;
+}
+
+.card input,
+.card select{
+padding:8px;
+margin:5px;
+}
+
+.task{
+display:grid;
+grid-template-columns:2fr 1fr 1fr 1fr 150px;
+gap:10px;
+padding:10px;
+border-bottom:1px solid #ccc;
+align-items:center;
+}
+
+.task.completed span:first-child{
+text-decoration:line-through;
+color:gray;
+}
+.task.overdue{
+background:#ffe5e5;
+border-left:5px solid #ff4d4d;
+}
+
+.actions{
+display:flex;
+gap:8px;
+justify-content:flex-end;
+}
+
+.complete{
+background:#AFCBFF;
+border:none;
+padding:6px 10px;
+cursor:pointer;
+border-radius:4px;
+}
+
+.delete{
+background:#ff6b6b;
+border:none;
+padding:6px 10px;
+color:white;
+cursor:pointer;
+border-radius:4px;
+}
+
+.filter-btn{
+padding:6px 10px;
+margin:4px;
+cursor:pointer;
+}
+
+.bar{
+width:300px;
+height:20px;
+background:#ddd;
+border-radius:10px;
+margin-top:10px;
+}
+
+.fill{
+width:0%;
+height:100%;
+background:#AFCBFF;
+border-radius:10px;
+transition:0.3s;
+}
+/* DARK MODE */
+
+.light-mode{
+background:#000000;
+color:#F9FBF2;
+}
+
+.light-mode header{
+border-bottom:1px solid #444;
+}
+
+.light-mode .card{
+background:#111111;
+color:#F9FBF2;
+}
+
+.light-mode input,
+.light-mode select{
+background:#1a1a1a;
+color:#F9FBF2;
+border:1px solid #444;
+}
+
+#darkToggle{
+background:#AFCBFF;
+border:none;
+padding:8px 12px;
+border-radius:6px;
+cursor:pointer;
+margin-right:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h2>Smart Productivity Tracker</h2>
+
+<div>
+<span id="welcomeUser"></span>
+
+<button id="darkToggle" onclick="toggleDark()">🌙</button>
+
+<button id="streakBtn" onclick="toggleStreak()">🔥 Streak</button>
+</div>
+
+</header>
+
+<!-- STREAK PANEL -->
+
+<div id="streakPanel">
+
+<h3>🔥 Daily Streak</h3>
+
+<div id="calendar"></div>
+
+</div>
+
+<div class="container">
+
+<!-- ADD TASK -->
+
+<div class="card">
+
+<h3>Add Task</h3>
+
+<input id="taskName" placeholder="Task name">
+
+<select id="taskCategory">
+<option>Category</option>
+<option>Study</option>
+<option>Work</option>
+<option>Personal</option>
+</select>
+
+<select id="taskPriority">
+<option>Priority</option>
+<option>High</option>
+<option>Medium</option>
+<option>Low</option>
+</select>
+
+<input type="date" id="taskDeadline">
+<label>Task Type:</label>
+
+<select id="taskType">
+<option value="today">Today</option>
+<option value="tomorrow">Tomorrow</option>
+<option value="daily">Daily</option>
+</select>
+
+<button onclick="addTask()">Add</button>
+
+</div>
+
+<!-- TASK LIST -->
+
+<div class="card">
+
+<h3>Task List</h3>
+
+<input id="searchTask" placeholder="Search task" onkeyup="displayTasks()">
+
+<br><br>
+
+<button class="filter-btn" onclick="filterTasks('all')">All</button>
+<button class="filter-btn" onclick="filterTasks('completed')">Completed</button>
+<button class="filter-btn" onclick="filterTasks('pending')">Pending</button>
+
+<select id="sortOption" onchange="sortTasks()">
+<option value="none">Sort Tasks</option>
+<option value="study">Category: Study</option>
+<option value="work">Category: Work</option>
+<option value="personal">Category: Personal</option>
+<option value="deadline">Deadline: Earliest</option>
+</select>
+
+<div class="task" style="font-weight:bold;">
+<span>Task</span>
+<span>Category</span>
+<span>Deadline</span>
+<span>Priority</span>
+<span>Actions</span>
+</div>
+
+<div id="tasksList"></div>
+
+</div>
+
+<!-- PROGRESS -->
+
+<div class="card">
+
+<h3>Progress</h3>
+
+<p id="progressText">0 / 0</p>
+
+<div class="bar">
+<div class="fill"></div>
+</div>
+
+<p id="progressPercent">0%</p>
+
+</div>
+
+<!-- WEEKLY CHART -->
+
+<div class="card">
+
+<h3>Weekly Productivity</h3>
+
+<canvas id="weeklyChart"></canvas>
+
+</div>
+
+</div>
+
+<script>
+    /* DARK MODE */
+
+function toggleDark(){
+
+document.body.classList.toggle("light-mode");
+
+if(document.body.classList.contains("light-mode")){
+localStorage.setItem("theme","light");
+}
+else{
+localStorage.setItem("theme","dark");
+}
+
+}
+function loadUser(){
+
+const user=localStorage.getItem("username");
+
+if(user){
+document.getElementById("welcomeUser").innerText="Welcome, "+user+" 👋";
+}
+else{
+document.getElementById("welcomeUser").innerText="Welcome 👋";
+}
+
+}
+
+loadUser();
+
+/* LOAD THEME */
+
+function loadTheme(){
+
+const theme=localStorage.getItem("theme");
+
+if(theme==="light"){
+document.body.classList.add("light-mode");
+}
+
+}
+
+loadTheme();
+
+/* STORAGE */
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let weeklyData = JSON.parse(localStorage.getItem("weeklyData")) || [0,0,0,0,0,0,0];
+let streakData = JSON.parse(localStorage.getItem("streakData")) || {};
+
+let currentFilter="all";
+
+/* ADD TASK */
+
+function addTask(){
+
+const name=document.getElementById("taskName").value;
+const category=document.getElementById("taskCategory").value;
+const priority=document.getElementById("taskPriority").value;
+const deadline=document.getElementById("taskDeadline").value;
+const type = document.getElementById("taskType").value;
+if(!name || category==="Category" || priority==="Priority" || !deadline){
+alert("Fill all fields");
+return;
+}
+
+const task = {
+name,
+category,
+priority,
+deadline,
+type,
+createdDate:new Date().toISOString().split("T")[0],
+completed:false
+};
+
+tasks.push(task);
+
+localStorage.setItem("tasks",JSON.stringify(tasks));
+
+displayTasks();
+updateProgress();
+
+}
+function resetDailyTasks(){
+
+const today=new Date().toISOString().split("T")[0];
+const lastReset=localStorage.getItem("lastDailyReset");
+
+if(lastReset!==today){
+
+tasks.forEach(task=>{
+if(task.type==="daily"){
+task.completed=false;
+}
+});
+
+localStorage.setItem("tasks",JSON.stringify(tasks));
+localStorage.setItem("lastDailyReset",today);
+
+}
+
+}
+function updateTomorrowTasks(){
+
+const today = new Date().toISOString().split("T")[0];
+
+tasks.forEach(task=>{
+
+if(task.type==="tomorrow" && task.createdDate !== today){
+
+task.type="today";
+
+}
+
+});
+
+localStorage.setItem("tasks",JSON.stringify(tasks));
+
+}
+/* FILTER */
+
+function filterTasks(type){
+currentFilter=type;
+displayTasks();
+}
+
+/* SORT */
+
+function sortTasks(){
+
+const option=document.getElementById("sortOption").value;
+
+let sorted=[...tasks];
+
+if(option==="study") sorted=tasks.filter(t=>t.category==="Study");
+else if(option==="work") sorted=tasks.filter(t=>t.category==="Work");
+else if(option==="personal") sorted=tasks.filter(t=>t.category==="Personal");
+else if(option==="deadline") sorted=[...tasks].sort((a,b)=>new Date(a.deadline)-new Date(b.deadline));
+
+displaySortedTasks(sorted);
+
+}
+
+/* DISPLAY SORTED */
+
+function displaySortedTasks(listTasks){
+
+const list=document.getElementById("tasksList");
+list.innerHTML="";
+
+listTasks.forEach((task)=>{
+
+const row=document.createElement("div");
+row.classList.add("task");
+
+if(task.completed) row.classList.add("completed");
+
+row.innerHTML=`
+<span>${task.name} ${task.type==="daily" ? "🔁" : ""}</span>
+<span>${task.category}</span>
+<span>${task.deadline}</span>
+<span>${task.priority}</span>
+
+<div class="actions">
+<button class="complete">${task.completed ? "Undo":"Complete"}</button>
+</div>
+`;
+
+list.appendChild(row);
+
+});
+
+}
+
+/* DISPLAY TASKS */
+
+function displayTasks(){
+
+const list=document.getElementById("tasksList");
+const search=document.getElementById("searchTask").value.toLowerCase();
+
+list.innerHTML="";
+
+tasks.forEach((task,index)=>{
+
+if(currentFilter==="completed" && !task.completed) return;
+if(currentFilter==="pending" && task.completed) return;
+
+if(!task.name.toLowerCase().includes(search)) return;
+
+const row=document.createElement("div");
+
+row.classList.add("task");
+
+if(task.completed) row.classList.add("completed");
+const today = new Date().toISOString().split("T")[0];
+
+if(!task.completed && task.deadline < today){
+row.classList.add("overdue");
+}
+
+row.innerHTML=`
+<span>${task.name}</span>
+<span>${task.category}</span>
+<span>${task.deadline}</span>
+<span>${task.priority}</span>
+
+<div class="actions">
+<button class="complete">${task.completed ? "Undo":"Complete"}</button>
+<button class="delete">Delete</button>
+</div>
+`;
+
+row.querySelector(".complete").onclick=()=>{
+
+tasks[index].completed=!tasks[index].completed;
+
+localStorage.setItem("tasks",JSON.stringify(tasks));
+
+if(tasks[index].completed){
+
+updateWeeklyData(true);
+markTodayStreak();
+generateCalendar();
+
+}
+
+updateProgress();
+
+displayTasks();
+
+};
+
+row.querySelector(".delete").onclick=()=>{
+
+tasks.splice(index,1);
+
+localStorage.setItem("tasks",JSON.stringify(tasks));
+
+updateProgress();
+
+displayTasks();
+
+};
+
+list.appendChild(row);
+
+});
+
+}
+
+/* PROGRESS */
+
+function updateProgress(){
+
+let completed=0;
+
+tasks.forEach(task=>{
+if(task.completed) completed++;
+});
+
+const total=tasks.length;
+
+const percent= total===0 ? 0 : Math.round((completed/total)*100);
+
+document.getElementById("progressText").innerText=completed+" / "+total;
+
+document.querySelector(".fill").style.width=percent+"%";
+
+document.getElementById("progressPercent").innerText=percent+"%";
+
+}
+
+/* WEEKLY CHART */
+
+const ctx=document.getElementById("weeklyChart");
+
+const chart=new Chart(ctx,{
+type:'bar',
+data:{
+labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+datasets:[{
+data:weeklyData,
+backgroundColor:'#AFCBFF'
+}]
+},
+options:{
+plugins:{legend:{display:false}},
+scales:{y:{beginAtZero:true}}
+}
+});
+
+function updateWeeklyData(completed){
+
+const day=new Date().getDay();
+const index= day===0 ? 6 : day-1;
+
+if(completed) weeklyData[index]++;
+
+localStorage.setItem("weeklyData",JSON.stringify(weeklyData));
+
+chart.data.datasets[0].data=weeklyData;
+chart.update();
+
+}
+
+/* STREAK SYSTEM */
+
+function toggleStreak(){
+
+const panel=document.getElementById("streakPanel");
+
+if(panel.style.display==="none"){
+panel.style.display="block";
+generateCalendar();
+}
+else{
+panel.style.display="none";
+}
+
+}
+
+function markTodayStreak(){
+
+const today=new Date().toISOString().split("T")[0];
+
+if(!streakData[today]){
+streakData[today]=true;
+localStorage.setItem("streakData",JSON.stringify(streakData));
+}
+
+}
+
+function generateCalendar(){
+
+const calendar=document.getElementById("calendar");
+
+calendar.innerHTML="";
+
+const today=new Date();
+
+const days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+for(let i=29;i>=0;i--){
+
+const d=new Date();
+d.setDate(today.getDate()-i);
+
+const dateStr=d.toISOString().split("T")[0];
+
+const div=document.createElement("div");
+
+div.classList.add("day");
+
+const dayName=days[d.getDay()];
+const date=d.getDate();
+
+div.innerHTML=`
+<span>${dayName}</span>
+<b>${date}</b>
+`;
+
+if(streakData[dateStr]) div.classList.add("active");
+
+calendar.appendChild(div);
+
+}
+
+}
+function calculateStreak(){
+
+let streak = 0;
+
+let today = new Date();
+
+while(true){
+
+const dateStr = today.toISOString().split("T")[0];
+
+if(streakData[dateStr]){
+streak++;
+today.setDate(today.getDate()-1);
+}
+else{
+break;
+}
+
+}
+
+document.getElementById("streakCount").innerText = "Streak: " + streak + " days 🔥";
+
+}
+/* DEADLINE ALERT */
+
+function checkDeadlines(){
+
+const today = new Date().toISOString().split("T")[0];
+
+tasks.forEach(task=>{
+
+if(!task.completed){
+
+// if deadline is today
+if(task.deadline === today){
+
+alert("⚠ Deadline Today: " + task.name);
+
+}
+
+// if deadline passed
+if(task.deadline < today){
+
+alert("❌ Task Overdue: " + task.name);
+
+}
+
+}
+
+});
+
+}
+checkDeadlines();
+
+
+
+/* INIT */
+
+displayTasks();
+updateProgress();
+calculateStreak();
+resetDailyTasks();
+updateTomorrowTasks();
+loadUser();
+loadTheme();
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register - Productivity Tracker</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, Helvetica, sans-serif;
+background:linear-gradient(180deg,#0E1C36,#1b2f55);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:#F9FBF2;
+}
+
+/* layout */
+
+.container{
+display:flex;
+gap:60px;
+align-items:center;
+}
+
+/* left section */
+
+.left{
+max-width:420px;
+}
+
+.left h1{
+font-size:45px;
+margin-bottom:20px;
+}
+
+.left p{
+color:#D7F9FF;
+font-size:18px;
+}
+
+/* register card */
+
+.form-box{
+background:#F9FBF2;
+color:#0E1C36;
+padding:40px;
+border-radius:8px;
+width:320px;
+}
+
+.form-box h2{
+margin-bottom:20px;
+}
+
+input{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+width:100%;
+padding:12px;
+background:#AFCBFF;
+border:none;
+font-size:16px;
+cursor:pointer;
+color:#0E1C36;
+}
+
+button:hover{
+background:#D7F9FF;
+}
+
+.login{
+margin-top:15px;
+font-size:14px;
+}
+
+.login a{
+color:#0E1C36;
+font-weight:bold;
+text-decoration:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- Left text -->
+
+<div class="left">
+
+<h1>Create Account</h1>
+
+<p>
+Sign up to start managing your tasks and track your productivity progress.
+</p>
+
+</div>
+
+<!-- Register form -->
+
+<div class="form-box">
+
+<h2>Sign Up</h2>
+
+<form onsubmit="registerUser(event)">
+
+<input type="text" id="name" placeholder="Enter your name" required>
+
+<input type="email" id="email" placeholder="Enter your email" required>
+
+<input type="password" id="password" placeholder="Create password" required>
+
+<button type="submit">Register</button>
+
+</form>
+
+<div class="login">
+
+Already have an account? <a href="login.html">Login</a>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function registerUser(event){
+
+event.preventDefault();
+
+/* get values from inputs */
+
+let name = document.getElementById("name").value;
+let email = document.getElementById("email").value;
+let password = document.getElementById("password").value;
+
+/* create user object */
+
+let user = {
+name: name,
+email: email,
+password: password
+};
+
+/* store in local storage */
+
+localStorage.setItem("user", JSON.stringify(user));
+
+alert("Account created successfully!");
+
+/* redirect to login page */
+
+window.location.href = "login.html";
+
+}
+
+</script>
+
+</body>
+</html>
